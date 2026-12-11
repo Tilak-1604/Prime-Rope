@@ -15,7 +15,7 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AmountDisplay, EmptyState, LoadingSkeleton } from '@/components/common';
-import { formatINR } from '@/utils/format';
+import { formatINR, roundRupee } from '@/utils/format';
 
 const EXPENSE_COLORS = [
   '#1e3a8a',
@@ -60,7 +60,7 @@ function compactAxisINR(val) {
   if (!Number.isFinite(num)) return '₹0';
   if (Math.abs(num) >= 100000) return `₹${(num / 100000).toFixed(1)}L`;
   if (Math.abs(num) >= 1000) return `₹${(num / 1000).toFixed(0)}k`;
-  return `₹${num}`;
+  return `₹${roundRupee(num)}`;
 }
 
 export function DashboardCharts({

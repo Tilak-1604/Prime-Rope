@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AutocompleteInput, FormDialog } from '@/components/common';
-import { toISTDateInputValue } from '@/utils/format';
+import { formatINR, roundRupee, toISTDateInputValue } from '@/utils/format';
 
 const expenseFormSchema = z.object({
   date: z.string().min(1, 'Date is required'),
@@ -78,12 +78,13 @@ export function ExpenseFormDialog({
       return false;
     }
 
+    const roundedAmt = roundRupee(amt);
     return existingRecords.some((rec) => {
       if (initialData?._id && rec._id === initialData._id) return false;
       return (
         toISTDateInputValue(rec.date) === watchedDate &&
         rec.expenseName?.trim().toLowerCase() === name &&
-        Number(rec.amount) === amt
+        roundRupee(rec.amount) === roundedAmt
       );
     });
   }, [watchedDate, watchedName, watchedAmount, existingRecords, initialData]);
@@ -160,6 +161,13 @@ export function ExpenseFormDialog({
           {errors.amount && (
             <p className="text-xs text-red-600">{errors.amount.message}</p>
           )}
+          {Number.isFinite(Number(watchedAmount)) &&
+            Number(watchedAmount) > 0 &&
+            !Number.isInteger(Number(watchedAmount)) && (
+              <p className="text-xs text-slate-600 tabular-nums">
+                Saved rounded amount: {formatINR(watchedAmount)}
+              </p>
+            )}
         </div>
 
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">

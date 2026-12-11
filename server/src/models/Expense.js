@@ -27,7 +27,7 @@ const expenseSchema = new mongoose.Schema(
     amount: {
       type: mongoose.Schema.Types.Decimal128,
       required: [true, 'Amount is required'],
-      set: (v) => (v === undefined || v === null ? v : toDecimal128(v, 2)),
+      set: (v) => (v === undefined || v === null ? v : toDecimal128(v, 0)),
       validate: {
         validator: validatePositiveDecimal,
         message: 'Expense amount must be greater than 0',

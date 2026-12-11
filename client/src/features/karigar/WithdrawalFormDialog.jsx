@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AmountDisplay, FormDialog } from '@/components/common';
-import { formatINR, toISTDateInputValue } from '@/utils/format';
+import { formatINR, roundRupee, toISTDateInputValue } from '@/utils/format';
 
 const withdrawalFormSchema = z.object({
   date: z.string().min(1, 'Date is required'),
@@ -63,22 +63,18 @@ export function WithdrawalFormDialog({
   // When editing an existing withdrawal, add back its old amount to compute the balance before this entry.
   const effectivePendingBefore = useMemo(() => {
     const base = Number(currentPendingBalance) || 0;
-    if (!isEditing) return base;
+    if (!isEditing) return roundRupee(base);
     const prevAmt = Number(initialData?.amount) || 0;
-    return Math.round((base + prevAmt + Number.EPSILON) * 100) / 100;
+    return roundRupee(base + prevAmt);
   }, [currentPendingBalance, isEditing, initialData]);
 
   const parsedNewAmount = useMemo(() => {
     const amt = Number(watchedAmount);
-    return Number.isFinite(amt) && amt > 0 ? amt : 0;
+    return Number.isFinite(amt) && amt > 0 ? roundRupee(amt) : 0;
   }, [watchedAmount]);
 
   const remainingBalance = useMemo(() => {
-    return (
-      Math.round(
-        (effectivePendingBefore - parsedNewAmount + Number.EPSILON) * 100
-      ) / 100
-    );
+    return roundRupee(effectivePendingBefore - parsedNewAmount);
   }, [effectivePendingBefore, parsedNewAmount]);
 
   const exceedsBalance = parsedNewAmount > 0 && remainingBalance < 0;

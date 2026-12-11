@@ -3,8 +3,8 @@ export const BUSINESS_TIMEZONE = 'Asia/Kolkata';
 const inrFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
 
 const weightFormatter = new Intl.NumberFormat('en-IN', {
@@ -13,7 +13,19 @@ const weightFormatter = new Intl.NumberFormat('en-IN', {
 });
 
 /**
- * Formats a numeric value as Indian Rupees (INR) using en-IN grouping.
+ * Rounds a monetary value to the nearest whole rupee using standard half-up logic
+ * (.5 and above rounds away from zero by 1; below .5 drops the decimal).
+ * @param {number | string | null | undefined} value
+ * @returns {number}
+ */
+export function roundRupee(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num === 0) return 0;
+  return Math.sign(num) * Math.round(Math.abs(num));
+}
+
+/**
+ * Formats a numeric value as rounded whole-rupee Indian Rupees (INR) using en-IN grouping.
  * @param {number | string | null | undefined} value
  * @returns {string}
  */
@@ -25,7 +37,7 @@ export function formatINR(value) {
   if (!Number.isFinite(num)) {
     return inrFormatter.format(0);
   }
-  return inrFormatter.format(num);
+  return inrFormatter.format(roundRupee(num));
 }
 
 /**

@@ -30,6 +30,7 @@ const backupPurchaseRecordSchema = z.object({
         itemName: trimmedNonEmptyString('Item name'),
         weight: positiveDecimalField('Weight'),
         rate: positiveDecimalField('Rate'),
+        remark: z.string().trim().max(250).optional().default(''),
       })
     )
     .optional(),
@@ -60,6 +61,7 @@ const backupSaleRecordSchema = z.object({
         weight: positiveDecimalField('Weight'),
         rate: positiveDecimalField('Selling rate'),
         labourRate: nonNegativeDecimalField('Labour rate'),
+        remark: z.string().trim().max(250).optional().default(''),
       })
     )
     .optional(),

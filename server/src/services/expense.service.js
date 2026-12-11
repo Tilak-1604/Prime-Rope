@@ -48,7 +48,7 @@ async function hasPotentialDuplicateExpense({
   const query = {
     date,
     expenseName: new RegExp(`^${escapeRegex(expenseName)}$`, 'i'),
-    amount: toDecimal128(amount, 2),
+    amount: toDecimal128(amount, 0),
   };
 
   if (excludeId) {

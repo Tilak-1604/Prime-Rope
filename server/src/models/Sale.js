@@ -68,6 +68,12 @@ const saleItemSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Decimal128,
       required: true,
     },
+    remark: {
+      type: String,
+      trim: true,
+      maxlength: [250, 'Remark cannot exceed 250 characters'],
+      default: '',
+    },
   },
   { _id: false }
 );
@@ -130,6 +136,12 @@ const saleSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Decimal128,
       required: true,
     },
+    remark: {
+      type: String,
+      trim: true,
+      maxlength: [250, 'Remark cannot exceed 250 characters'],
+      default: '',
+    },
   },
   {
     timestamps: true,
@@ -153,13 +165,13 @@ saleSchema.pre('validate', function computeSaleTotals(next) {
       for (const item of this.items) {
         if (item.weight !== undefined && item.rate !== undefined) {
           const itemTotal = multiplyMoney(item.weight, item.rate);
-          item.total = toDecimal128(itemTotal, 2);
+          item.total = toDecimal128(itemTotal, 0);
           sumWeight = sumWeight.plus(toDecimal(item.weight));
           sumTotal = sumTotal.plus(itemTotal);
         }
         if (item.weight !== undefined && item.labourRate !== undefined) {
           const itemLabour = multiplyMoney(item.weight, item.labourRate);
-          item.labourAmount = toDecimal128(itemLabour, 2);
+          item.labourAmount = toDecimal128(itemLabour, 0);
           sumLabour = sumLabour.plus(itemLabour);
         }
         if (item.itemName) names.push(item.itemName.trim());
@@ -169,28 +181,28 @@ saleSchema.pre('validate', function computeSaleTotals(next) {
       const roundedLabour = roundMoney(sumLabour);
 
       this.weight = toDecimal128(sumWeight);
-      this.total = toDecimal128(roundedTotal, 2);
-      this.labourAmount = toDecimal128(roundedLabour, 2);
+      this.total = toDecimal128(roundedTotal, 0);
+      this.labourAmount = toDecimal128(roundedLabour, 0);
       this.itemName = names.join(', ');
 
       if (this.items.length === 1) {
         this.rate = this.items[0].rate;
         this.labourRate = this.items[0].labourRate;
       } else if (sumWeight.gt(0)) {
-        this.rate = toDecimal128(roundMoney(roundedTotal.div(sumWeight)), 2);
+        this.rate = toDecimal128(roundMoney(roundedTotal.div(sumWeight)), 0);
         this.labourRate = toDecimal128(
           roundMoney(roundedLabour.div(sumWeight)),
-          2
+          0
         );
       }
     } else {
       if (this.weight !== undefined && this.rate !== undefined) {
-        this.total = toDecimal128(multiplyMoney(this.weight, this.rate), 2);
+        this.total = toDecimal128(multiplyMoney(this.weight, this.rate), 0);
       }
       if (this.weight !== undefined && this.labourRate !== undefined) {
         this.labourAmount = toDecimal128(
           multiplyMoney(this.weight, this.labourRate),
-          2
+          0
         );
       }
       if (
@@ -242,11 +254,11 @@ saleSchema.pre('findOneAndUpdate', async function recomputeOnUpdate(next) {
 
         const computedTotal = toDecimal128(
           multiplyMoney(nextWeight, nextRate),
-          2
+          0
         );
         const computedLabour = toDecimal128(
           multiplyMoney(nextWeight, nextLabourRate),
-          2
+          0
         );
 
         if (update.$set) {

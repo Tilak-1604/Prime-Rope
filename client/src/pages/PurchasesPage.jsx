@@ -25,7 +25,7 @@ import {
 import { useToast } from '@/hooks/useToast';
 import { exportPurchasesExcel } from '@/services/purchaseService';
 import { getErrorMessage } from '@/utils/error';
-import { formatDateDDMMYYYY } from '@/utils/format';
+import { formatDateDDMMYYYY, formatINR, formatWeight } from '@/utils/format';
 import { PurchaseFormDialog } from '@/features/purchases/PurchaseFormDialog';
 import {
   useCreatePurchaseMutation,
@@ -101,11 +101,11 @@ export default function PurchasesPage() {
 
   const hasActiveFilters = Boolean(
     filters.search ||
-      filters.datePreset !== 'all_time' ||
-      filters.startDate ||
-      filters.endDate ||
-      filters.partyName ||
-      filters.itemName
+    filters.datePreset !== 'all_time' ||
+    filters.startDate ||
+    filters.endDate ||
+    filters.partyName ||
+    filters.itemName
   );
 
   const updateFilter = (patch) => {
@@ -218,14 +218,27 @@ export default function PurchasesPage() {
                 <div key={idx} className="text-slate-800">
                   <span className="font-medium">{it.itemName}</span>{' '}
                   <span className="text-muted-foreground tabular-nums">
-                    ({it.weight} kg × ₹{it.rate})
+                    ({formatWeight(it.weight)} × {formatINR(it.rate)})
                   </span>
+                  {it.remark ? (
+                    <span className="ml-1.5 text-slate-500">
+                      — {it.remark}
+                    </span>
+                  ) : null}
                 </div>
               ))}
             </div>
           );
         }
-        return row.itemName;
+        const singleRemark = row.items?.[0]?.remark;
+        return singleRemark ? (
+          <div>
+            <div>{row.itemName}</div>
+            <div className="text-xs text-slate-500">{singleRemark}</div>
+          </div>
+        ) : (
+          row.itemName
+        );
       },
     },
     {

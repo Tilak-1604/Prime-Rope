@@ -10,6 +10,12 @@ export const purchaseItemSchema = z.object({
   itemName: trimmedNonEmptyString('Item name'),
   weight: positiveDecimalField('Weight'),
   rate: positiveDecimalField('Rate'),
+  remark: z
+    .string()
+    .trim()
+    .max(250, 'Remark cannot exceed 250 characters')
+    .optional()
+    .default(''),
 });
 
 // Supports either `items: [...]` (multi-item) or legacy single-item fields (`itemName`, `weight`, `rate`).

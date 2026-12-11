@@ -47,6 +47,12 @@ const purchaseItemSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Decimal128,
       required: true,
     },
+    remark: {
+      type: String,
+      trim: true,
+      maxlength: [250, 'Remark cannot exceed 250 characters'],
+      default: '',
+    },
   },
   { _id: false }
 );
@@ -96,6 +102,12 @@ const purchaseSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Decimal128,
       required: true,
     },
+    remark: {
+      type: String,
+      trim: true,
+      maxlength: [250, 'Remark cannot exceed 250 characters'],
+      default: '',
+    },
   },
   {
     timestamps: true,
@@ -118,7 +130,7 @@ purchaseSchema.pre('validate', function computePurchaseTotal(next) {
       for (const item of this.items) {
         if (item.weight !== undefined && item.rate !== undefined) {
           const itemTotal = multiplyMoney(item.weight, item.rate);
-          item.total = toDecimal128(itemTotal, 2);
+          item.total = toDecimal128(itemTotal, 0);
           sumWeight = sumWeight.plus(toDecimal(item.weight));
           sumTotal = sumTotal.plus(itemTotal);
         }
@@ -127,16 +139,16 @@ purchaseSchema.pre('validate', function computePurchaseTotal(next) {
 
       const roundedTotal = roundMoney(sumTotal);
       this.weight = toDecimal128(sumWeight);
-      this.total = toDecimal128(roundedTotal, 2);
+      this.total = toDecimal128(roundedTotal, 0);
       this.itemName = names.join(', ');
       if (this.items.length === 1) {
         this.rate = this.items[0].rate;
       } else if (sumWeight.gt(0)) {
-        this.rate = toDecimal128(roundMoney(roundedTotal.div(sumWeight)), 2);
+        this.rate = toDecimal128(roundMoney(roundedTotal.div(sumWeight)), 0);
       }
     } else if (this.weight !== undefined && this.rate !== undefined) {
       const computedTotal = multiplyMoney(this.weight, this.rate);
-      this.total = toDecimal128(computedTotal, 2);
+      this.total = toDecimal128(computedTotal, 0);
       if (this.itemName) {
         this.items = [
           {
@@ -169,7 +181,7 @@ purchaseSchema.pre('findOneAndUpdate', async function recomputeOnUpdate(next) {
         const nextRate = target.rate ?? existing.rate;
         const computedTotal = toDecimal128(
           multiplyMoney(nextWeight, nextRate),
-          2
+          0
         );
         if (update.$set) {
           update.$set.total = computedTotal;

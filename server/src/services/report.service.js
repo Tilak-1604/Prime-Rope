@@ -45,6 +45,7 @@ const PURCHASE_COLUMNS = [
   { header: 'Date', key: 'date', width: 14, type: 'date' },
   { header: 'Party Name', key: 'partyName', width: 28, type: 'text' },
   { header: 'Item Name', key: 'itemName', width: 24, type: 'text' },
+  { header: 'Remarks', key: 'remarksSummary', width: 28, type: 'text' },
   { header: 'Weight (kg)', key: 'weight', width: 15, type: 'weight' },
   { header: 'Rate (INR)', key: 'rate', width: 15, type: 'currency' },
   { header: 'Total (INR)', key: 'total', width: 18, type: 'currency' },
@@ -60,6 +61,7 @@ const SALE_COLUMNS = [
   { header: 'Date', key: 'date', width: 14, type: 'date' },
   { header: 'Party Name', key: 'partyName', width: 26, type: 'text' },
   { header: 'Item Name', key: 'itemName', width: 24, type: 'text' },
+  { header: 'Remarks', key: 'remarksSummary', width: 28, type: 'text' },
   { header: 'Weight (kg)', key: 'weight', width: 14, type: 'weight' },
   { header: 'Selling Rate (INR)', key: 'rate', width: 16, type: 'currency' },
   { header: 'Sales Total (INR)', key: 'total', width: 18, type: 'currency' },
@@ -199,6 +201,27 @@ function sumTrendRows(rows) {
   };
 }
 
+function formatItemRemarks(record) {
+  if (!Array.isArray(record?.items) || record.items.length === 0) return '';
+  const withRemarks = record.items
+    .map((it) => ({
+      name: String(it.itemName || '').trim(),
+      remark: String(it.remark || '').trim(),
+    }))
+    .filter((it) => it.remark.length > 0);
+  if (withRemarks.length === 0) return '';
+  if (record.items.length === 1) return withRemarks[0].remark;
+  return withRemarks.map((it) => `${it.name}: ${it.remark}`).join('; ');
+}
+
+function toReportRecordWithRemarks(doc) {
+  const json = doc.toJSON();
+  return {
+    ...json,
+    remarksSummary: formatItemRemarks(json),
+  };
+}
+
 // --- Shared Worksheet Builders ---
 
 export async function appendPurchaseSheet(workbook, query, sheetName = 'Purchases') {
@@ -217,13 +240,14 @@ export async function appendPurchaseSheet(workbook, query, sheetName = 'Purchase
   });
 
   for (const doc of docs) {
-    addSanitizedRow(sheet, PURCHASE_COLUMNS, doc.toJSON());
+    addSanitizedRow(sheet, PURCHASE_COLUMNS, toReportRecordWithRemarks(doc));
   }
 
   addStyledTotalRow(sheet, PURCHASE_COLUMNS, {
     date: '',
     partyName: `TOTAL (${summary.count} entries)`,
     itemName: '',
+    remarksSummary: '',
     weight: summary.totalWeight,
     rate: '',
     total: summary.totalAmount,
@@ -276,13 +300,14 @@ export async function appendSaleSheet(workbook, query, sheetName = 'Sales') {
   });
 
   for (const doc of docs) {
-    addSanitizedRow(sheet, SALE_COLUMNS, doc.toJSON());
+    addSanitizedRow(sheet, SALE_COLUMNS, toReportRecordWithRemarks(doc));
   }
 
   addStyledTotalRow(sheet, SALE_COLUMNS, {
     date: '',
     partyName: `TOTAL (${summary.count} entries)`,
     itemName: '',
+    remarksSummary: '',
     weight: summary.totalWeight,
     rate: '',
     total: summary.totalSalesAmount,
@@ -515,7 +540,7 @@ export async function getReportPreview(query = {}) {
       appliedFilters,
       summary,
       columns: PURCHASE_COLUMNS,
-      rows: docs.map((d) => d.toJSON()),
+      rows: docs.map(toReportRecordWithRemarks),
       totalRows: summary.count,
     };
   }
@@ -551,7 +576,7 @@ export async function getReportPreview(query = {}) {
       appliedFilters,
       summary,
       columns: SALE_COLUMNS,
-      rows: docs.map((d) => d.toJSON()),
+      rows: docs.map(toReportRecordWithRemarks),
       totalRows: summary.count,
     };
   }

@@ -161,7 +161,7 @@ export function setupReportSheet(
   columns.forEach((col, idx) => {
     const excelCol = sheet.getColumn(idx + 1);
     if (col.type === 'currency') {
-      excelCol.numFmt = '₹#,##0.00';
+      excelCol.numFmt = '₹#,##0';
       excelCol.alignment = { horizontal: 'right' };
     } else if (col.type === 'weight') {
       excelCol.numFmt = '#,##0.###';

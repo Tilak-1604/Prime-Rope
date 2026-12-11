@@ -12,6 +12,8 @@ import { Withdrawal } from '../models/Withdrawal.js';
 import { ApiError } from '../utils/ApiError.js';
 import {
   multiplyMoney,
+  roundMoney,
+  toDecimal,
   toDecimal128,
 } from '../utils/financial.js';
 import {
@@ -251,17 +253,44 @@ export async function restoreBackup({ backup }, options = {}) {
       }
 
       if (parsed.data.purchases.length) {
-        const docs = parsed.data.purchases.map((p) => ({
-          _id: new mongoose.Types.ObjectId(p._id),
-          date: p.date,
-          partyName: p.partyName,
-          itemName: p.itemName,
-          weight: toDecimal128(p.weight),
-          rate: toDecimal128(p.rate),
-          total: toDecimal128(multiplyMoney(p.weight, p.rate), 2),
-          ...(p.createdAt ? { createdAt: new Date(p.createdAt) } : {}),
-          ...(p.updatedAt ? { updatedAt: new Date(p.updatedAt) } : {}),
-        }));
+        const docs = parsed.data.purchases.map((p) => {
+          const items =
+            Array.isArray(p.items) && p.items.length > 0
+              ? p.items.map((it) => ({
+                  itemName: it.itemName,
+                  weight: toDecimal128(it.weight),
+                  rate: toDecimal128(it.rate),
+                  total: toDecimal128(multiplyMoney(it.weight, it.rate), 0),
+                  remark: it.remark || '',
+                }))
+              : [
+                  {
+                    itemName: p.itemName,
+                    weight: toDecimal128(p.weight),
+                    rate: toDecimal128(p.rate),
+                    total: toDecimal128(multiplyMoney(p.weight, p.rate), 0),
+                    remark: '',
+                  },
+                ];
+
+          const totalSum = items.reduce(
+            (acc, it) => acc.plus(toDecimal(it.total)),
+            toDecimal(0)
+          );
+
+          return {
+            _id: new mongoose.Types.ObjectId(p._id),
+            date: p.date,
+            partyName: p.partyName,
+            items,
+            itemName: p.itemName,
+            weight: toDecimal128(p.weight),
+            rate: toDecimal128(p.rate),
+            total: toDecimal128(roundMoney(totalSum), 0),
+            ...(p.createdAt ? { createdAt: new Date(p.createdAt) } : {}),
+            ...(p.updatedAt ? { updatedAt: new Date(p.updatedAt) } : {}),
+          };
+        });
         await Purchase.insertMany(docs, { session, ordered: true });
       }
 
@@ -270,7 +299,7 @@ export async function restoreBackup({ backup }, options = {}) {
           _id: new mongoose.Types.ObjectId(e._id),
           date: e.date,
           expenseName: e.expenseName,
-          amount: toDecimal128(e.amount, 2),
+          amount: toDecimal128(e.amount, 0),
           ...(e.createdAt ? { createdAt: new Date(e.createdAt) } : {}),
           ...(e.updatedAt ? { updatedAt: new Date(e.updatedAt) } : {}),
         }));
@@ -278,19 +307,60 @@ export async function restoreBackup({ backup }, options = {}) {
       }
 
       if (parsed.data.sales.length) {
-        const docs = parsed.data.sales.map((s) => ({
-          _id: new mongoose.Types.ObjectId(s._id),
-          date: s.date,
-          partyName: s.partyName,
-          itemName: s.itemName,
-          weight: toDecimal128(s.weight),
-          rate: toDecimal128(s.rate),
-          total: toDecimal128(multiplyMoney(s.weight, s.rate), 2),
-          labourRate: toDecimal128(s.labourRate),
-          labourAmount: toDecimal128(multiplyMoney(s.weight, s.labourRate), 2),
-          ...(s.createdAt ? { createdAt: new Date(s.createdAt) } : {}),
-          ...(s.updatedAt ? { updatedAt: new Date(s.updatedAt) } : {}),
-        }));
+        const docs = parsed.data.sales.map((s) => {
+          const items =
+            Array.isArray(s.items) && s.items.length > 0
+              ? s.items.map((it) => ({
+                  itemName: it.itemName,
+                  weight: toDecimal128(it.weight),
+                  rate: toDecimal128(it.rate),
+                  total: toDecimal128(multiplyMoney(it.weight, it.rate), 0),
+                  labourRate: toDecimal128(it.labourRate),
+                  labourAmount: toDecimal128(
+                    multiplyMoney(it.weight, it.labourRate),
+                    0
+                  ),
+                  remark: it.remark || '',
+                }))
+              : [
+                  {
+                    itemName: s.itemName,
+                    weight: toDecimal128(s.weight),
+                    rate: toDecimal128(s.rate),
+                    total: toDecimal128(multiplyMoney(s.weight, s.rate), 0),
+                    labourRate: toDecimal128(s.labourRate),
+                    labourAmount: toDecimal128(
+                      multiplyMoney(s.weight, s.labourRate),
+                      0
+                    ),
+                    remark: '',
+                  },
+                ];
+
+          const totalSum = items.reduce(
+            (acc, it) => acc.plus(toDecimal(it.total)),
+            toDecimal(0)
+          );
+          const labourSum = items.reduce(
+            (acc, it) => acc.plus(toDecimal(it.labourAmount)),
+            toDecimal(0)
+          );
+
+          return {
+            _id: new mongoose.Types.ObjectId(s._id),
+            date: s.date,
+            partyName: s.partyName,
+            items,
+            itemName: s.itemName,
+            weight: toDecimal128(s.weight),
+            rate: toDecimal128(s.rate),
+            total: toDecimal128(roundMoney(totalSum), 0),
+            labourRate: toDecimal128(s.labourRate),
+            labourAmount: toDecimal128(roundMoney(labourSum), 0),
+            ...(s.createdAt ? { createdAt: new Date(s.createdAt) } : {}),
+            ...(s.updatedAt ? { updatedAt: new Date(s.updatedAt) } : {}),
+          };
+        });
         await Sale.insertMany(docs, { session, ordered: true });
       }
 
@@ -298,7 +368,7 @@ export async function restoreBackup({ backup }, options = {}) {
         const docs = parsed.data.withdrawals.map((w) => ({
           _id: new mongoose.Types.ObjectId(w._id),
           date: w.date,
-          amount: toDecimal128(w.amount, 2),
+          amount: toDecimal128(w.amount, 0),
           ...(w.createdAt ? { createdAt: new Date(w.createdAt) } : {}),
           ...(w.updatedAt ? { updatedAt: new Date(w.updatedAt) } : {}),
         }));

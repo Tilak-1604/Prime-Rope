@@ -32,6 +32,7 @@ export function buildSaleFilter(query = {}) {
     'partyName',
     'itemName',
     'items.itemName',
+    'items.remark',
   ]);
   if (searchFilter) conditions.push(searchFilter);
 

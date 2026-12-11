@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AutocompleteInput, FormDialog } from '@/components/common';
-import { formatINR, formatWeight, toISTDateInputValue } from '@/utils/format';
+import { formatINR, formatWeight, roundRupee, toISTDateInputValue } from '@/utils/format';
 
 const purchaseItemFormSchema = z.object({
   itemName: z
@@ -22,6 +22,12 @@ const purchaseItemFormSchema = z.object({
     .number({ invalid_type_error: 'Enter valid rate' })
     .finite('Rate must be finite')
     .gt(0, 'Rate > 0'),
+  remark: z
+    .string()
+    .trim()
+    .max(250, 'Remark cannot exceed 250 characters')
+    .optional()
+    .default(''),
 });
 
 const purchaseFormSchema = z.object({
@@ -55,7 +61,7 @@ export function PurchaseFormDialog({
     defaultValues: {
       date: toISTDateInputValue(),
       partyName: '',
-      items: [{ itemName: '', weight: '', rate: '' }],
+      items: [{ itemName: '', weight: '', rate: '', remark: '' }],
     },
   });
 
@@ -70,17 +76,19 @@ export function PurchaseFormDialog({
       const initialItems =
         Array.isArray(initialData.items) && initialData.items.length > 0
           ? initialData.items.map((it) => ({
-              itemName: it.itemName || '',
-              weight: it.weight ?? '',
-              rate: it.rate ?? '',
-            }))
+            itemName: it.itemName || '',
+            weight: it.weight ?? '',
+            rate: it.rate ?? '',
+            remark: it.remark || '',
+          }))
           : [
-              {
-                itemName: initialData.itemName || '',
-                weight: initialData.weight ?? '',
-                rate: initialData.rate ?? '',
-              },
-            ];
+            {
+              itemName: initialData.itemName || '',
+              weight: initialData.weight ?? '',
+              rate: initialData.rate ?? '',
+              remark: initialData.remark || '',
+            },
+          ];
 
       reset({
         date: toISTDateInputValue(initialData.date),
@@ -91,7 +99,7 @@ export function PurchaseFormDialog({
       reset({
         date: toISTDateInputValue(),
         partyName: '',
-        items: [{ itemName: '', weight: '', rate: '' }],
+        items: [{ itemName: '', weight: '', rate: '', remark: '' }],
       });
     }
   }, [open, initialData, reset]);
@@ -107,13 +115,12 @@ export function PurchaseFormDialog({
     const r = Number(item?.rate);
     if (Number.isFinite(w) && w > 0) rawTotalWeight += w;
     if (Number.isFinite(w) && Number.isFinite(r) && w > 0 && r > 0) {
-      rawTotalAmount += Math.round((w * r + Number.EPSILON) * 100) / 100;
+      rawTotalAmount += roundRupee(w * r);
     }
   }
   const previewTotalWeight =
     Math.round((rawTotalWeight + Number.EPSILON) * 1000) / 1000;
-  const previewTotalAmount =
-    Math.round((rawTotalAmount + Number.EPSILON) * 100) / 100;
+  const previewTotalAmount = roundRupee(rawTotalAmount);
 
   const hasLocalDuplicate = useMemo(() => {
     const party = String(watchedParty || '').trim().toLowerCase();
@@ -214,10 +221,10 @@ export function PurchaseFormDialog({
               const rowRate = Number(watchedItems?.[index]?.rate);
               const rowTotal =
                 Number.isFinite(rowWeight) &&
-                Number.isFinite(rowRate) &&
-                rowWeight > 0 &&
-                rowRate > 0
-                  ? Math.round((rowWeight * rowRate + Number.EPSILON) * 100) / 100
+                  Number.isFinite(rowRate) &&
+                  rowWeight > 0 &&
+                  rowRate > 0
+                  ? roundRupee(rowWeight * rowRate)
                   : 0;
 
               const itemErr = errors.items?.[index];
@@ -323,6 +330,27 @@ export function PurchaseFormDialog({
                       </Button>
                     </div>
                   </div>
+
+                  <div className="mt-2 space-y-1">
+                    <Label
+                      htmlFor={`purchase-remark-${index}`}
+                      className="text-xs text-slate-600"
+                    >
+                      Remark
+                    </Label>
+                    <Input
+                      id={`purchase-remark-${index}`}
+                      type="text"
+                      maxLength={250}
+                      {...register(`items.${index}.remark`)}
+                      disabled={isSubmitting}
+                    />
+                    {itemErr?.remark && (
+                      <p className="text-xs text-red-600">
+                        {itemErr.remark.message}
+                      </p>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -332,7 +360,9 @@ export function PurchaseFormDialog({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => append({ itemName: '', weight: '', rate: '' })}
+            onClick={() =>
+              append({ itemName: '', weight: '', rate: '', remark: '' })
+            }
             disabled={isSubmitting}
             className="w-full sm:w-auto"
           >

@@ -21,7 +21,7 @@ const withdrawalSchema = new mongoose.Schema(
     amount: {
       type: mongoose.Schema.Types.Decimal128,
       required: [true, 'Withdrawal amount is required'],
-      set: (v) => (v === undefined || v === null ? v : toDecimal128(v, 2)),
+      set: (v) => (v === undefined || v === null ? v : toDecimal128(v, 0)),
       validate: {
         validator: validatePositiveDecimal,
         message: 'Withdrawal amount must be greater than 0',

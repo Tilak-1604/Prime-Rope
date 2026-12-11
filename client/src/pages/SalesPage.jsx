@@ -26,7 +26,7 @@ import {
 import { useToast } from '@/hooks/useToast';
 import { exportSalesExcel } from '@/services/saleService';
 import { getErrorMessage } from '@/utils/error';
-import { formatDateDDMMYYYY, formatINR } from '@/utils/format';
+import { formatDateDDMMYYYY, formatINR, formatWeight } from '@/utils/format';
 import { SaleFormDialog } from '@/features/sales/SaleFormDialog';
 import {
   useCreateSaleMutation,
@@ -103,11 +103,11 @@ export default function SalesPage() {
 
   const hasActiveFilters = Boolean(
     filters.search ||
-      filters.datePreset !== 'all_time' ||
-      filters.startDate ||
-      filters.endDate ||
-      filters.partyName ||
-      filters.itemName
+    filters.datePreset !== 'all_time' ||
+    filters.startDate ||
+    filters.endDate ||
+    filters.partyName ||
+    filters.itemName
   );
 
   const updateFilter = (patch) => {
@@ -226,14 +226,27 @@ export default function SalesPage() {
                 <div key={idx} className="text-slate-800">
                   <span className="font-medium">{it.itemName}</span>{' '}
                   <span className="text-muted-foreground tabular-nums">
-                    ({it.weight} kg × ₹{it.rate} · L ₹{it.labourRate})
+                    ({formatWeight(it.weight)} × {formatINR(it.rate)} · L {formatINR(it.labourRate)})
                   </span>
+                  {it.remark ? (
+                    <span className="ml-1.5 text-slate-500">
+                      — {it.remark}
+                    </span>
+                  ) : null}
                 </div>
               ))}
             </div>
           );
         }
-        return row.itemName;
+        const singleRemark = row.items?.[0]?.remark;
+        return singleRemark ? (
+          <div>
+            <div>{row.itemName}</div>
+            <div className="text-xs text-slate-500">{singleRemark}</div>
+          </div>
+        ) : (
+          row.itemName
+        );
       },
     },
     {

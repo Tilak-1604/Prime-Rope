@@ -6,7 +6,13 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { AUTH_TOKEN_KEY, apiClient } from '@/services/api';
+import {
+  apiClient,
+  clearAuthToken,
+  clearLegacyStoredTokens,
+  getAuthToken,
+  setAuthToken,
+} from '@/services/api';
 import { queryClient } from '@/lib/queryClient';
 
 const AuthContext = createContext(null);
@@ -15,8 +21,15 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isChecking, setIsChecking] = useState(true);
 
+  const clearLocalSession = useCallback(() => {
+    clearAuthToken();
+    setUser(null);
+    queryClient.clear();
+  }, []);
+
   const checkSession = useCallback(async () => {
-    const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    clearLegacyStoredTokens();
+    const token = getAuthToken();
     if (!token) {
       setUser(null);
       setIsChecking(false);
@@ -27,12 +40,11 @@ export function AuthProvider({ children }) {
       const res = await apiClient.get('/auth/me');
       setUser(res?.data?.user || null);
     } catch {
-      window.localStorage.removeItem(AUTH_TOKEN_KEY);
-      setUser(null);
+      clearLocalSession();
     } finally {
       setIsChecking(false);
     }
-  }, []);
+  }, [clearLocalSession]);
 
   useEffect(() => {
     checkSession();
@@ -40,18 +52,34 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleUnauthorized = () => {
-      setUser(null);
-      queryClient.clear();
+      clearLocalSession();
     };
+
+    const handlePageHide = () => {
+      clearLocalSession();
+    };
+
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        clearLocalSession();
+      }
+    };
+
     window.addEventListener('auth:unauthorized', handleUnauthorized);
-    return () =>
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+
+    return () => {
       window.removeEventListener('auth:unauthorized', handleUnauthorized);
-  }, []);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
+  }, [clearLocalSession]);
 
   const login = useCallback(async ({ username, password }) => {
     const res = await apiClient.post('/auth/login', { username, password });
     const { token, user: nextUser } = res.data;
-    window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+    setAuthToken(token);
     setUser(nextUser);
     return nextUser;
   }, []);
@@ -62,11 +90,9 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore network errors on logout
     } finally {
-      window.localStorage.removeItem(AUTH_TOKEN_KEY);
-      setUser(null);
-      queryClient.clear();
+      clearLocalSession();
     }
-  }, []);
+  }, [clearLocalSession]);
 
   const value = useMemo(
     () => ({

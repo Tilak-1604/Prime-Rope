@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AutocompleteInput, FormDialog } from '@/components/common';
-import { formatINR, formatWeight, toISTDateInputValue } from '@/utils/format';
+import { formatINR, formatWeight, roundRupee, toISTDateInputValue } from '@/utils/format';
 
 const saleItemFormSchema = z.object({
   itemName: z
@@ -26,6 +26,12 @@ const saleItemFormSchema = z.object({
     .number({ invalid_type_error: 'Enter valid labour rate' })
     .finite('Labour rate must be finite')
     .min(0, 'Labour >= 0'),
+  remark: z
+    .string()
+    .trim()
+    .max(250, 'Remark cannot exceed 250 characters')
+    .optional()
+    .default(''),
 });
 
 const saleFormSchema = z.object({
@@ -59,7 +65,7 @@ export function SaleFormDialog({
     defaultValues: {
       date: toISTDateInputValue(),
       partyName: '',
-      items: [{ itemName: '', weight: '', rate: '', labourRate: '' }],
+      items: [{ itemName: '', weight: '', rate: '', labourRate: '', remark: '' }],
     },
   });
 
@@ -78,6 +84,7 @@ export function SaleFormDialog({
               weight: it.weight ?? '',
               rate: it.rate ?? '',
               labourRate: it.labourRate ?? '',
+              remark: it.remark || '',
             }))
           : [
               {
@@ -85,6 +92,7 @@ export function SaleFormDialog({
                 weight: initialData.weight ?? '',
                 rate: initialData.rate ?? '',
                 labourRate: initialData.labourRate ?? '',
+                remark: initialData.remark || '',
               },
             ];
 
@@ -97,7 +105,7 @@ export function SaleFormDialog({
       reset({
         date: toISTDateInputValue(),
         partyName: '',
-        items: [{ itemName: '', weight: '', rate: '', labourRate: '' }],
+        items: [{ itemName: '', weight: '', rate: '', labourRate: '', remark: '' }],
       });
     }
   }, [open, initialData, reset]);
@@ -115,18 +123,16 @@ export function SaleFormDialog({
     const lr = Number(item?.labourRate);
     if (Number.isFinite(w) && w > 0) rawTotalWeight += w;
     if (Number.isFinite(w) && Number.isFinite(r) && w > 0 && r > 0) {
-      rawSalesTotal += Math.round((w * r + Number.EPSILON) * 100) / 100;
+      rawSalesTotal += roundRupee(w * r);
     }
     if (Number.isFinite(w) && Number.isFinite(lr) && w > 0 && lr >= 0) {
-      rawLabourAmount += Math.round((w * lr + Number.EPSILON) * 100) / 100;
+      rawLabourAmount += roundRupee(w * lr);
     }
   }
   const previewTotalWeight =
     Math.round((rawTotalWeight + Number.EPSILON) * 1000) / 1000;
-  const previewSalesTotal =
-    Math.round((rawSalesTotal + Number.EPSILON) * 100) / 100;
-  const previewLabourAmount =
-    Math.round((rawLabourAmount + Number.EPSILON) * 100) / 100;
+  const previewSalesTotal = roundRupee(rawSalesTotal);
+  const previewLabourAmount = roundRupee(rawLabourAmount);
 
   const hasLocalDuplicate = useMemo(() => {
     const party = String(watchedParty || '').trim().toLowerCase();
@@ -242,7 +248,7 @@ export function SaleFormDialog({
                 Number.isFinite(rowR) &&
                 rowW > 0 &&
                 rowR > 0
-                  ? Math.round((rowW * rowR + Number.EPSILON) * 100) / 100
+                  ? roundRupee(rowW * rowR)
                   : 0;
               const itemErr = errors.items?.[index];
 
@@ -369,6 +375,27 @@ export function SaleFormDialog({
                       </Button>
                     </div>
                   </div>
+
+                  <div className="mt-2 space-y-1">
+                    <Label
+                      htmlFor={`sale-remark-${index}`}
+                      className="text-xs text-slate-600"
+                    >
+                      Remark
+                    </Label>
+                    <Input
+                      id={`sale-remark-${index}`}
+                      type="text"
+                      maxLength={250}
+                      {...register(`items.${index}.remark`)}
+                      disabled={isSubmitting}
+                    />
+                    {itemErr?.remark && (
+                      <p className="text-xs text-red-600">
+                        {itemErr.remark.message}
+                      </p>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -379,7 +406,13 @@ export function SaleFormDialog({
             variant="outline"
             size="sm"
             onClick={() =>
-              append({ itemName: '', weight: '', rate: '', labourRate: '' })
+              append({
+                itemName: '',
+                weight: '',
+                rate: '',
+                labourRate: '',
+                remark: '',
+              })
             }
             disabled={isSubmitting}
             className="w-full sm:w-auto"

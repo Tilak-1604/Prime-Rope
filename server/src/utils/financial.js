@@ -9,10 +9,10 @@ import mongoose from 'mongoose';
  *
  * Documented Rounding Rule:
  * - All monetary amounts (totals, expenses, labour amounts, withdrawals,
- *   aggregated sums, balances, and surplus) are rounded to 2 decimal places
- *   using standard commercial half-up rounding (ROUND_HALF_UP).
- * - Weights and rates preserve input decimal precision up to 4 decimal places
- *   in Decimal128 storage.
+ *   aggregated sums, balances, and surplus) are rounded to the nearest whole rupee
+ *   (0 decimal places) using standard commercial half-up rounding (ROUND_HALF_UP:
+ *   .5 and above rounds up by 1, below .5 drops the decimal).
+ * - Weights and unit rates preserve input decimal precision in Decimal128 storage.
  */
 
 Decimal.set({
@@ -68,16 +68,16 @@ export function toDecimal(value) {
 }
 
 /**
- * Rounds a numeric value to 2 decimal places using ROUND_HALF_UP.
+ * Rounds a numeric value to the nearest whole rupee (0 decimal places) using ROUND_HALF_UP.
  * @param {unknown} value
  * @returns {Decimal}
  */
 export function roundMoney(value) {
-  return toDecimal(value).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+  return toDecimal(value).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
 }
 
 /**
- * Converts a numeric value to a 2-decimal-place JS number.
+ * Converts a numeric value to a whole-rupee JS number.
  * @param {unknown} value
  * @returns {number}
  */

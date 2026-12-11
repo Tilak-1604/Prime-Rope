@@ -12,6 +12,12 @@ export const saleItemSchema = z.object({
   weight: positiveDecimalField('Weight'),
   rate: positiveDecimalField('Selling rate'),
   labourRate: nonNegativeDecimalField('Labour rate'),
+  remark: z
+    .string()
+    .trim()
+    .max(250, 'Remark cannot exceed 250 characters')
+    .optional()
+    .default(''),
 });
 
 // Supports either `items: [...]` (multi-item) or legacy single-item fields.
