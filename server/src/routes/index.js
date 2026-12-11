@@ -11,6 +11,7 @@ import dashboardRoutes from './dashboard.routes.js';
 import reportRoutes from './report.routes.js';
 import settingsRoutes from './settings.routes.js';
 import backupRoutes from './backup.routes.js';
+import gstPartyRoutes from './gstParty.routes.js';
 
 const router = Router();
 
@@ -30,5 +31,6 @@ router.use('/dashboard', dashboardRoutes);
 router.use('/reports', reportRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/backup', backupRoutes);
+router.use('/gst-parties', gstPartyRoutes);
 
 export default router;

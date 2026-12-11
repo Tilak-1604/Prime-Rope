@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BarChart3,
+  FileText,
   Hammer,
   Home,
   LayoutDashboard,
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { to: '/expenses', label: 'Expense', icon: Receipt },
   { to: '/labour', label: 'Labour', icon: Hammer },
   { to: '/sales', label: 'Sales', icon: TrendingUp },
+  { to: '/gst-bill', label: 'GST Bill', icon: FileText },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
@@ -65,9 +67,9 @@ export default function AppLayout() {
   const todayIST = formatDateDDMMYYYY(new Date());
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row overflow-x-clip">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col bg-slate-900 text-slate-100 border-r border-slate-800 print:hidden z-20">
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col bg-slate-900 text-slate-100 border-r border-slate-800 print:hidden z-20">
         <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-5">
           <BrandLogo className="h-9 w-9 rounded-lg object-contain" />
           <div className="min-w-0">

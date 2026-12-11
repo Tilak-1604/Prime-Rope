@@ -38,6 +38,13 @@ const QUICK_ACTIONS = [
     accentClass: 'bg-blue-50 text-blue-700 border-blue-200',
   },
   {
+    id: 'sale',
+    title: 'Add Sale',
+    subtitle: 'Record customer sale & labour rate',
+    icon: TrendingUp,
+    accentClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  },
+  {
     id: 'expense',
     title: 'Add Expense',
     subtitle: 'Record daily business expenses',
@@ -50,13 +57,6 @@ const QUICK_ACTIONS = [
     subtitle: 'Record labour withdrawal payment',
     icon: Wallet,
     accentClass: 'bg-slate-100 text-slate-800 border-slate-200',
-  },
-  {
-    id: 'sale',
-    title: 'Add Sale',
-    subtitle: 'Record customer sale & labour rate',
-    icon: TrendingUp,
-    accentClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
 ];
 
