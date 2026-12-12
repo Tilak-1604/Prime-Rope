@@ -272,9 +272,7 @@ export function SaleBillDialog({ open, onOpenChange, sale }) {
             To, <span className="ml-2 font-bold">{sale.partyName}</span>
           </div>
 
-          <div className="border-b border-slate-800 px-4 py-1.5 text-center text-[11px] sm:text-xs">
-            Please receive the undermentioned goods in good order and condition
-          </div>
+          
 
           <table className="w-full border-collapse text-xs">
             <thead>

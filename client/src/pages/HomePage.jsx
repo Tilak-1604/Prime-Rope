@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  FileText,
   Plus,
   Receipt,
   ShoppingBag,
@@ -58,10 +60,19 @@ const QUICK_ACTIONS = [
     icon: Wallet,
     accentClass: 'bg-slate-100 text-slate-800 border-slate-200',
   },
+  {
+    id: 'gst',
+    title: 'GST Bill',
+    subtitle: 'Create GST invoice & manage parties',
+    icon: FileText,
+    accentClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    to: '/gst-bill',
+  },
 ];
 
 export default function HomePage() {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [activeDialog, setActiveDialog] = useState(null);
 
   const labourSummary = useKarigarSummaryQuery({}, activeDialog === 'upad');
@@ -163,16 +174,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Only the 4 Primary Options */}
+      {/* 5 Primary Options */}
       <section aria-label="Primary actions">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {QUICK_ACTIONS.map((action) => {
             const Icon = action.icon;
             return (
               <button
                 key={action.id}
                 type="button"
-                onClick={() => setActiveDialog(action.id)}
+                onClick={() =>
+                  action.to ? navigate(action.to) : setActiveDialog(action.id)
+                }
                 className="group text-left rounded-xl border border-slate-200 bg-white/95 p-6 shadow-sm card-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-start justify-between gap-3">
