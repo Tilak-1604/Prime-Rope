@@ -36,6 +36,12 @@ const saleItemFormSchema = z.object({
 
 const saleFormSchema = z.object({
   date: z.string().min(1, 'Date is required'),
+  billNo: z
+    .string()
+    .trim()
+    .max(50, 'Bill number cannot exceed 50 characters')
+    .optional()
+    .default(''),
   partyName: z
     .string()
     .transform((v) => v.trim())
@@ -64,6 +70,7 @@ export function SaleFormDialog({
     resolver: zodResolver(saleFormSchema),
     defaultValues: {
       date: toISTDateInputValue(),
+      billNo: '',
       partyName: '',
       items: [{ itemName: '', weight: '', rate: '', labourRate: '', remark: '' }],
     },
@@ -98,12 +105,14 @@ export function SaleFormDialog({
 
       reset({
         date: toISTDateInputValue(initialData.date),
+        billNo: initialData.billNo || '',
         partyName: initialData.partyName || '',
         items: initialItems,
       });
     } else {
       reset({
         date: toISTDateInputValue(),
+        billNo: '',
         partyName: '',
         items: [{ itemName: '', weight: '', rate: '', labourRate: '', remark: '' }],
       });
@@ -200,7 +209,7 @@ export function SaleFormDialog({
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="sale-date">Date</Label>
             <Input
@@ -211,6 +220,20 @@ export function SaleFormDialog({
             />
             {errors.date && (
               <p className="text-xs text-red-600">{errors.date.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="sale-bill-no">Bill No.</Label>
+            <Input
+              id="sale-bill-no"
+              type="text"
+              maxLength={50}
+              {...register('billNo')}
+              disabled={isSubmitting}
+            />
+            {errors.billNo && (
+              <p className="text-xs text-red-600">{errors.billNo.message}</p>
             )}
           </div>
 

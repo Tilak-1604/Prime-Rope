@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  FileText,
   Hammer,
   Hash,
   IndianRupee,
@@ -28,6 +29,7 @@ import { exportSalesExcel } from '@/services/saleService';
 import { getErrorMessage } from '@/utils/error';
 import { formatDateDDMMYYYY, formatINR, formatWeight } from '@/utils/format';
 import { SaleFormDialog } from '@/features/sales/SaleFormDialog';
+import { SaleBillDialog } from '@/features/sales/SaleBillDialog';
 import {
   useCreateSaleMutation,
   useDeleteSaleMutation,
@@ -55,6 +57,7 @@ export default function SalesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [deletingRecord, setDeletingRecord] = useState(null);
+  const [billRecord, setBillRecord] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
 
   const queryParams = useMemo(() => {
@@ -306,6 +309,16 @@ export default function SalesPage() {
             type="button"
             variant="ghost"
             size="icon"
+            title="Bill"
+            aria-label={`Bill for ${row.partyName}`}
+            onClick={() => setBillRecord(row)}
+          >
+            <FileText className="h-4 w-4 text-blue-600" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
             aria-label={`Edit sale for ${row.partyName}`}
             onClick={() => handleOpenEdit(row)}
           >
@@ -512,6 +525,14 @@ export default function SalesPage() {
         existingRecords={records}
         onSubmit={handleFormSubmit}
         isSubmitting={createMutation.isPending || updateMutation.isPending}
+      />
+
+      <SaleBillDialog
+        open={Boolean(billRecord)}
+        onOpenChange={(open) => {
+          if (!open) setBillRecord(null);
+        }}
+        sale={billRecord}
       />
 
       <ConfirmDeleteDialog

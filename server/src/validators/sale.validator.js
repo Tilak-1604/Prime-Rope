@@ -27,6 +27,12 @@ export const createSaleSchema = z
     date: transactionDateField(true)
       .optional()
       .default(() => transactionDateField(true).parse(undefined)),
+    billNo: z
+      .string()
+      .trim()
+      .max(50, 'Bill number cannot exceed 50 characters')
+      .optional()
+      .default(''),
     partyName: trimmedNonEmptyString('Party name'),
     items: z.array(saleItemSchema).min(1, 'At least one item is required').optional(),
     itemName: trimmedNonEmptyString('Item name').optional(),

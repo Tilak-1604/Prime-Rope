@@ -136,6 +136,7 @@ export async function createSale(payload) {
 
   const sale = new Sale({
     date: payload.date,
+    billNo: payload.billNo || '',
     partyName: payload.partyName,
     ...(payload.items ? { items: payload.items } : {}),
     ...(payload.itemName !== undefined ? { itemName: payload.itemName } : {}),
@@ -209,6 +210,7 @@ export async function updateSale(id, payload) {
   }
 
   if (payload.date !== undefined) sale.date = payload.date;
+  if (payload.billNo !== undefined) sale.billNo = payload.billNo;
   if (payload.partyName !== undefined) sale.partyName = payload.partyName;
 
   if (payload.items !== undefined) {

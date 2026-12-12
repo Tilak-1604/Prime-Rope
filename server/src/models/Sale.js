@@ -85,6 +85,12 @@ const saleSchema = new mongoose.Schema(
       required: [true, 'Date is required'],
       default: () => parseTransactionDate(new Date()),
     },
+    billNo: {
+      type: String,
+      trim: true,
+      maxlength: [50, 'Bill number cannot exceed 50 characters'],
+      default: '',
+    },
     partyName: {
       type: String,
       required: [true, 'Party name is required'],
