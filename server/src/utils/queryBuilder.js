@@ -99,3 +99,24 @@ export function parseSort(
 
   return { [field]: order, createdAt: -1 };
 }
+
+/**
+ * Normalizes, deduplicates (case-insensitively), and sorts suggestion strings.
+ * @param {Array<unknown>} values
+ * @returns {string[]}
+ */
+export function dedupeSuggestionValues(values = []) {
+  const seen = new Map();
+
+  for (const val of values) {
+    if (typeof val !== 'string') continue;
+    const normalized = val.trim().replace(/\s+/g, ' ');
+    if (!normalized) continue;
+    const key = normalized.toLowerCase();
+    if (!seen.has(key)) {
+      seen.set(key, normalized);
+    }
+  }
+
+  return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+}

@@ -12,6 +12,7 @@ import {
   Settings,
   ShoppingBag,
   TrendingUp,
+  Users,
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ const NAV_ITEMS = [
   { to: '/labour', label: 'Labour', icon: Hammer },
   { to: '/sales', label: 'Sales', icon: TrendingUp },
   { to: '/gst-bill', label: 'GST Bill', icon: FileText },
+  { to: '/party', label: 'Party', icon: Users },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];

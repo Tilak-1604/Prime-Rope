@@ -5,6 +5,7 @@ import { buildPaginationMeta, parsePagination } from '../utils/pagination.js';
 import {
   buildDateRangeFilter,
   buildSearchFilter,
+  dedupeSuggestionValues,
   escapeRegex,
   parseSort,
 } from '../utils/queryBuilder.js';
@@ -171,24 +172,17 @@ export async function listPurchases(query = {}) {
 }
 
 export async function getPurchaseSuggestions() {
-  const [partyNames, topItemNames, nestedItemNames] = await Promise.all([
+  const [partyNames, nestedItemNames, legacyItemNames] = await Promise.all([
     Purchase.distinct('partyName'),
-    Purchase.distinct('itemName'),
     Purchase.distinct('items.itemName'),
+    Purchase.distinct('itemName', {
+      $or: [{ items: { $exists: false } }, { items: { $size: 0 } }],
+    }),
   ]);
 
-  const sortAlpha = (arr) =>
-    Array.from(
-      new Set(
-        arr
-          .filter((val) => typeof val === 'string' && val.trim().length > 0)
-          .map((val) => val.trim())
-      )
-    ).sort((a, b) => a.localeCompare(b));
-
   return {
-    partyNames: sortAlpha(partyNames),
-    itemNames: sortAlpha([...nestedItemNames, ...topItemNames]),
+    partyNames: dedupeSuggestionValues(partyNames),
+    itemNames: dedupeSuggestionValues([...nestedItemNames, ...legacyItemNames]),
   };
 }
 

@@ -23,14 +23,20 @@ export function AutocompleteInput({
   const listboxId = useId();
 
   const filtered = useMemo(() => {
-    const query = String(value || '').trim().toLowerCase();
-    const unique = Array.from(
-      new Set(
-        suggestions
-          .map((item) => (typeof item === 'string' ? item.trim() : ''))
-          .filter(Boolean)
-      )
-    );
+    const query = String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const seen = new Map();
+
+    for (const item of suggestions) {
+      if (typeof item !== 'string') continue;
+      const normalized = item.trim().replace(/\s+/g, ' ');
+      if (!normalized) continue;
+      const key = normalized.toLowerCase();
+      if (!seen.has(key)) {
+        seen.set(key, normalized);
+      }
+    }
+
+    const unique = Array.from(seen.values());
     if (!query) return unique.slice(0, 8);
     return unique
       .filter((item) => item.toLowerCase().includes(query))
