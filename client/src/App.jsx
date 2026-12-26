@@ -14,6 +14,7 @@ const KarigarPage = lazy(() => import('@/pages/KarigarPage'));
 const SalesPage = lazy(() => import('@/pages/SalesPage'));
 const GstBillPage = lazy(() => import('@/pages/GstBillPage'));
 const PartyPage = lazy(() => import('@/pages/PartyPage'));
+const PartyDetailPage = lazy(() => import('@/pages/PartyDetailPage'));
 const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="/sales" element={<SalesPage />} />
               <Route path="/gst-bill" element={<GstBillPage />} />
               <Route path="/party" element={<PartyPage />} />
+              <Route path="/party/:id" element={<PartyDetailPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/login" element={<Navigate to="/" replace />} />

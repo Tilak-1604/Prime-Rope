@@ -17,6 +17,7 @@ function invalidateSaleDependents(queryClient) {
   queryClient.invalidateQueries({ queryKey: SALE_QUERY_KEYS.all });
   queryClient.invalidateQueries({ queryKey: ['karigar'] });
   queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+  queryClient.invalidateQueries({ queryKey: ['gst-parties'] });
 }
 
 export function useSalesQuery(params) {

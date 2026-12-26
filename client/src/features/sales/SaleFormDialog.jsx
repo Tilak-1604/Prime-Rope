@@ -6,7 +6,9 @@ import { AlertTriangle, Info, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { AutocompleteInput, FormDialog } from '@/components/common';
+import { useGstPartiesQuery } from '@/features/gst/useGstParties';
 import { formatINR, formatWeight, roundRupee, toISTDateInputValue } from '@/utils/format';
 
 const saleItemFormSchema = z.object({
@@ -59,6 +61,45 @@ export function SaleFormDialog({
   isSubmitting = false,
 }) {
   const isEditing = Boolean(initialData?._id);
+  const gstPartiesQuery = useGstPartiesQuery({}, open);
+
+  const partyOptions = useMemo(() => {
+    const gstRecords = gstPartiesQuery.data?.data?.records || [];
+    const seen = new Map();
+
+    for (const p of gstRecords) {
+      const normalized =
+        typeof p?.partyName === 'string'
+          ? p.partyName.trim().replace(/\s+/g, ' ')
+          : '';
+      if (!normalized) continue;
+      const key = normalized.toLowerCase();
+      if (!seen.has(key)) {
+        seen.set(key, normalized);
+      }
+    }
+
+    for (const name of suggestions.partyNames || []) {
+      const normalized =
+        typeof name === 'string' ? name.trim().replace(/\s+/g, ' ') : '';
+      if (!normalized) continue;
+      const key = normalized.toLowerCase();
+      if (!seen.has(key)) {
+        seen.set(key, normalized);
+      }
+    }
+
+    const list = Array.from(seen.values());
+    const editingParty =
+      typeof initialData?.partyName === 'string'
+        ? initialData.partyName.trim()
+        : '';
+    if (editingParty && !list.includes(editingParty)) {
+      list.push(editingParty);
+    }
+
+    return list.sort((a, b) => a.localeCompare(b));
+  }, [gstPartiesQuery.data, suggestions.partyNames, initialData]);
 
   const {
     register,
@@ -243,13 +284,19 @@ export function SaleFormDialog({
               name="partyName"
               control={control}
               render={({ field }) => (
-                <AutocompleteInput
+                <Select
                   id="sale-party"
                   value={field.value}
                   onChange={field.onChange}
-                  suggestions={suggestions.partyNames}
                   disabled={isSubmitting}
-                />
+                >
+                  <option value="">Select party</option>
+                  {partyOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </Select>
               )}
             />
             {errors.partyName && (

@@ -29,6 +29,7 @@ export function DataTable({
   onSort,
   footerRow,
   pagination,
+  onRowClick,
   className,
 }) {
   if (isLoading) {
@@ -82,7 +83,11 @@ export function DataTable({
 
         <TableBody>
           {data.map((row, rowIndex) => (
-            <TableRow key={getRowKey(row, rowIndex)}>
+            <TableRow
+              key={getRowKey(row, rowIndex)}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              className={onRowClick ? 'cursor-pointer' : undefined}
+            >
               {columns.map((col) => (
                 <TableCell
                   key={col.key}
