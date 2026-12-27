@@ -108,7 +108,7 @@ export function AutocompleteInput({
         <ul
           id={listboxId}
           role="listbox"
-          className="absolute z-40 mt-1 max-h-52 w-full overflow-auto rounded-md border bg-popover p-1 text-sm shadow-md"
+          className="absolute z-40 mt-1 max-h-52 w-full overflow-auto overscroll-contain rounded-md border bg-popover p-1 text-sm shadow-md"
         >
           {filtered.map((option, index) => (
             <li

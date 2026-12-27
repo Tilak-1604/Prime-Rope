@@ -61,8 +61,13 @@ export default function AppLayout() {
     const onKeyDown = (event) => {
       if (event.key === 'Escape') setMobileMenuOpen(false);
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [mobileMenuOpen]);
 
   const dbConnected = healthData?.data?.database?.connected;
@@ -71,7 +76,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row overflow-x-clip">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col bg-slate-900 text-slate-100 border-r border-slate-800 print:hidden z-20">
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-[100dvh] lg:w-64 lg:shrink-0 lg:flex-col bg-slate-900 text-slate-100 border-r border-slate-800 print:hidden z-20">
         <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-5">
           <BrandLogo className="h-9 w-9 rounded-lg object-contain" />
           <div className="min-w-0">
@@ -83,7 +88,7 @@ export default function AppLayout() {
         </div>
 
         <nav
-          className="flex-1 space-y-1 p-3 overflow-y-auto"
+          className="flex-1 space-y-1 p-3 overflow-y-auto overscroll-contain"
           aria-label="Primary navigation"
         >
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -158,7 +163,7 @@ export default function AppLayout() {
             </div>
 
             <nav
-              className="flex-1 space-y-1 p-3 overflow-y-auto"
+              className="flex-1 space-y-1 p-3 overflow-y-auto overscroll-contain"
               aria-label="Mobile navigation"
             >
               {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (

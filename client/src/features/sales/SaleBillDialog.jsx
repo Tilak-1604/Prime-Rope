@@ -230,10 +230,11 @@ export function SaleBillDialog({ open, onOpenChange, sale }) {
         </div>
 
         {/* Fixed Sale Bill Layout */}
-        <div
-          id="sale-bill-print-area"
-          className="mx-auto w-full max-w-lg border-2 border-slate-800 bg-white text-slate-900 font-sans text-xs sm:text-sm print:max-w-lg"
-        >
+        <div className="overflow-x-auto pb-1 print:overflow-visible print:pb-0">
+          <div
+            id="sale-bill-print-area"
+            className="mx-auto w-full min-w-[460px] max-w-lg border-2 border-slate-800 bg-white text-slate-900 font-sans text-xs sm:text-sm print:min-w-0 print:max-w-lg"
+          >
           <div className="border-b border-slate-800 px-4 py-2.5 space-y-1">
             <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold">
               <span>श्री गणेशाय नमः</span>
@@ -334,6 +335,7 @@ export function SaleBillDialog({ open, onOpenChange, sale }) {
               <span>Received By : ___________________</span>
               <span>Prepared By : ___________________</span>
             </div>
+          </div>
           </div>
         </div>
 

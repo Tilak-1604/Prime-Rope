@@ -1,38 +1,61 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+let openDialogCount = 0;
+let savedBodyOverflow = '';
+
 export function Dialog({ open, onOpenChange, children }) {
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
+
   useEffect(() => {
     if (!open) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        onOpenChange?.(false);
+        onOpenChangeRef.current?.(false);
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (openDialogCount === 0) {
+      savedBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    openDialogCount += 1;
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
+      openDialogCount = Math.max(0, openDialogCount - 1);
+      if (openDialogCount === 0) {
+        document.body.style.overflow = savedBodyOverflow;
+      }
     };
-  }, [open, onOpenChange]);
+  }, [open]);
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain">
       <div
         className="fixed inset-0 bg-slate-950/45"
         aria-hidden="true"
-        onClick={() => onOpenChange?.(false)}
+        onClick={() => onOpenChangeRef.current?.(false)}
       />
-      {children}
-    </div>
+      <div
+        className="relative z-10 flex min-h-full items-center justify-center p-3 sm:p-4"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            onOpenChangeRef.current?.(false);
+          }
+        }}
+      >
+        {children}
+      </div>
+    </div>,
+    document.body
   );
 }
 
@@ -48,7 +71,7 @@ export function DialogContent({
       aria-modal="true"
       aria-labelledby={ariaLabelledBy}
       className={cn(
-        'relative z-10 w-full max-w-lg rounded-lg border bg-card p-4 sm:p-6 shadow-lg max-h-[92vh] overflow-y-auto',
+        'relative z-10 my-auto w-full max-w-lg rounded-lg border bg-card p-4 sm:p-6 shadow-lg',
         className
       )}
     >

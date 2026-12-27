@@ -281,7 +281,7 @@ export function GstInvoicePreview({ invoice }) {
   return (
     <div
       id="gst-invoice-print-area"
-      className="mx-auto w-full max-w-[780px] border-2 border-black bg-white text-black font-sans text-xs sm:text-sm print:max-w-none print:w-full"
+      className="mx-auto w-full min-w-[620px] max-w-[780px] border-2 border-black bg-white text-black font-sans text-xs sm:text-sm print:min-w-0 print:max-w-none print:w-full"
     >
       {/* Header */}
       <div className="border-b-2 border-black px-3 py-2 text-center">
