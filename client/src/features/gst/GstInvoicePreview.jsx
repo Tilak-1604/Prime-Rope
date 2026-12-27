@@ -297,7 +297,7 @@ export function GstInvoicePreview({ invoice }) {
         </p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <span>GSTN : 24AZGPV0246A1ZR</span>
-          <span>MO : 8000652285</span>
+          <span>MO : 9274852285</span>
         </div>
       </div>
 
