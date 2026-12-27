@@ -55,7 +55,7 @@ export function downloadInvoiceAsJpg(invoice) {
   ctx.font = 'bold 20px Arial, Helvetica, sans-serif';
   ctx.fillText('GSTN :   24AZGPV0246A1ZR', L + 16, y + 178);
   ctx.textAlign = 'right';
-  ctx.fillText('MO : 8000652285', R - 16, y + 178);
+  ctx.fillText('MO : 9274852285', R - 16, y + 178);
 
   y += 192;
   ctx.lineWidth = 2;

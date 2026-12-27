@@ -80,19 +80,7 @@ function downloadSaleBillAsJpg({ billNo, date, partyName, items, total }) {
   ctx.stroke();
 
   // Note line
-  ctx.textAlign = 'center';
-  ctx.font = '16px Arial, Helvetica, sans-serif';
-  ctx.fillText(
-    'Please receive the undermentioned goods in good order and condition',
-    W / 2,
-    y + 28
-  );
 
-  y += 42;
-  ctx.beginPath();
-  ctx.moveTo(L, y);
-  ctx.lineTo(R, y);
-  ctx.stroke();
 
   // Table Columns: No. | DESCRIPTION | QTY. | RATE | AMOUNT
   const colNo = L + 52;
@@ -201,14 +189,14 @@ export function SaleBillDialog({ open, onOpenChange, sale }) {
     Array.isArray(sale.items) && sale.items.length > 0
       ? sale.items
       : [
-          {
-            itemName: sale.itemName,
-            weight: sale.weight,
-            rate: sale.rate,
-            total: sale.total,
-            remark: '',
-          },
-        ];
+        {
+          itemName: sale.itemName,
+          weight: sale.weight,
+          rate: sale.rate,
+          total: sale.total,
+          remark: '',
+        },
+      ];
 
   return (
     <FormDialog
@@ -272,7 +260,7 @@ export function SaleBillDialog({ open, onOpenChange, sale }) {
             To, <span className="ml-2 font-bold">{sale.partyName}</span>
           </div>
 
-          
+
 
           <table className="w-full border-collapse text-xs">
             <thead>
